@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>לוח שנה עברי ולועזי</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --today-bg: #eff6ff;
+      --today-border: #2563eb;
+      --shabbat-bg: #f0f9ff;
+      --parasha-color: #0369a1;
+      --badge: #ef4444;
+      --alert-red: #ef4444;
+      --alert-light-red: #fca5a5;
+      --alert-soft-bg: #fef2f2;
+      --success: #10b981;
+      --success-dark: #059669;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* סרגל עליון מודרני */
+    header {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .header-title h1 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-title span {
+      font-size: 0.76rem;
+      color: var(--primary);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .backup-icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .backup-icon-btn:active {
+      transform: scale(0.96);
+      background: var(--primary-soft);
+    }
+
+    .view-switcher {
+      display: flex;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .view-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    /* אזור ראשי */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      padding: 6px 8px 0;
+    }
+
+    /* תצוגה חודשית */
+    .weekdays-header {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px 12px 0 0;
+      padding: 7px 0;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .month-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-auto-rows: 1fr;
+      background: var(--border);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 0 0 12px 12px;
+      gap: 1px;
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-cell {
+      background: var(--surface);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      cursor: pointer;
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      gap: 2px;
+      transition: background 0.15s ease;
+    }
+
+    .day-cell:active {
+      background: var(--primary-soft);
+    }
+
+    .day-cell.other-month {
+      background: #f8fafc;
+      opacity: 0.52;
+    }
+
+    .day-cell.shabbat {
+      background: var(--shabbat-bg);
+    }
+
+    .day-cell.today {
+      background: var(--today-bg);
+      box-shadow: inset 0 0 0 2px var(--today-border);
+    }
+
+    /* הבהוב באדום במהירות די מהירה לאירוע של היום */
+    @keyframes fastRedBlink {
+      0%, 100% {
+        box-shadow: inset 0 0 0 3px var(--alert-red), 0 0 12px rgba(239, 68, 68, 0.75);
+        background-color: #fecaca;
+      }
+      50% {
+        box-shadow: inset 0 0 0 3px var(--alert-light-red), 0 0 2px rgba(239, 68, 68, 0.25);
+        background-color: var(--alert-soft-bg);
+      }
+    }
+
+    .day-cell.event-alert-blink {
+      animation: fastRedBlink 0.55s ease-in-out infinite;
+    }
+
+    .week-row.event-alert-blink {
+      animation: fastRedBlink 0.55s ease-in-out infinite;
+    }
+
+    .dates-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .greg-date {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .today .greg-date {
+      background: var(--primary);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+    }
+
+    .heb-date {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .parasha-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--parasha-color);
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(14, 165, 233, 0.22);
+      border-radius: 6px;
+      padding: 2px;
+      margin-top: 1px;
+      text-align: center;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .event-preview-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      padding: 2px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    /* תצוגה שבועית */
+    .week-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+      gap: 8px;
+    }
+
+    .week-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease;
+    }
+
+    .week-row:active {
+      transform: scale(0.99);
+    }
+
+    .week-row.shabbat {
+      background: var(--shabbat-bg);
+    }
+
+    .week-row.today {
+      border: 2px solid var(--primary);
+      background: var(--today-bg);
+    }
+
+    .week-parasha-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--parasha-color);
+      background: rgba(14, 165, 233, 0.14);
+      padding: 3px 9px;
+      border-radius: 8px;
+      line-height: 1.25;
+    }
+
+    /* תצוגה שנתית */
+    .year-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 4px 2px 8px;
+      overflow-y: auto;
+    }
+
+    .mini-month {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mini-month.current-m {
+      border: 2px solid var(--primary);
+      background: var(--today-bg);
+    }
+
+    .mini-month-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 5px;
+      color: var(--primary);
+    }
+
+    .mini-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      font-size: 0.56rem;
+      text-align: center;
+      gap: 1px;
+      font-weight: 600;
+    }
+
+    .mini-day.today-mini {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+    }
+
+    /* סרגל ניווט תחתון מודרני עם חצים בינוניים משני הצדדים */
+    footer {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-arrow {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .nav-arrow:active {
+      background: var(--primary);
+      color: #fff;
+      transform: scale(0.95);
+    }
+
+    .today-btn {
+      padding: 10px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+    }
+
+    .today-btn:active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* וילון תזכורת שיורד מלמעלה למטה עד אמצע הדף */
+    .curtain-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 1240;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .curtain-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reminder-curtain {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 52dvh;
+      max-height: 520px;
+      min-height: 330px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 3px solid var(--alert-red);
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      z-index: 1250;
+      transform: translateY(-105%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 18px 14px;
+      overflow-y: auto;
+    }
+
+    .reminder-curtain.open {
+      transform: translateY(0);
+    }
+
+    .curtain-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .curtain-badge {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .curtain-countdown {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .curtain-event-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: center;
+      cursor: pointer;
+      margin: 8px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .curtain-event-big-title {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.25;
+      text-decoration: underline;
+      text-decoration-color: var(--primary);
+      word-break: break-word;
+    }
+
+    .curtain-event-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .snooze-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 0 8px;
+    }
+
+    .snooze-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .snooze-circles-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .red-circle-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid #fca5a5;
+      background: radial-gradient(circle at 30% 30%, #f87171, #dc2626);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 900;
+      line-height: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .red-circle-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25);
+    }
+
+    .curtain-footer-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mute-reminder-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mute-reminder-btn.muted-state {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .curtain-close-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* חלונות צפים מודרניים (Modals) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      max-height: 86dvh;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94) translateY(8px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      gap: 10px;
+    }
+
+    .modal-date-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-date-info h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-date-info span {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .modal-parasha-sub {
+      font-size: 0.84rem;
+      color: var(--parasha-color);
+      font-weight: 700;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .new-event-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* שורות אירועים בחלון היום */
+    .event-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .event-row:active {
+      transform: scale(0.985);
+    }
+
+    .event-link-text {
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: underline;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      word-break: break-word;
+      flex: 1;
+    }
+
+    .delete-event-btn {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      color: var(--badge);
+      font-size: 1rem;
+      padding: 5px 8px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 26px 8px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* חלון הוספת אירוע חדש */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .file-upload-box {
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      background: var(--primary-soft);
+      cursor: pointer;
+      position: relative;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    .file-upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    #imagePreviewThumb {
+      max-width: 100%;
+      max-height: 140px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      object-fit: contain;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      background: var(--surface-elevated);
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--success), var(--success-dark));
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .action-card-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-card-btn.primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+    }
+
+    .close-modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .close-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      font-size: 0.92rem;
+    }
+
+    /* חלון צפייה בתמונה */
+    #imageViewerModal {
+      z-index: 1300;
+    }
+
+    .viewer-img {
+      width: 100%;
+      max-height: 65dvh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- כותרת עליונה ומעבר תצוגות -->
+  <header>
+    <div class="header-title">
+      <h1 id="mainTitle">טוען...</h1>
+      <span id="subTitle"></span>
+    </div>
+    <div class="header-actions">
+      <button class="backup-icon-btn" onclick="openBackupModal()">💾 גיבוי</button>
+      <div class="view-switcher">
+        <button class="view-btn" data-view="week" onclick="setView('week')">שבועי</button>
+        <button class="view-btn active" data-view="month" onclick="setView('month')">חודשי</button>
+        <button class="view-btn" data-view="year" onclick="setView('year')">שנתי</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- תצוגת הלוח -->
+  <main id="calendarContainer"></main>
+
+  <!-- ניווט חצים בינוניים בתחתית מימין ומשמאל -->
+  <footer>
+    <button class="nav-arrow" id="prevBtn" aria-label="הקודם">&#8594;</button>
+    <button class="today-btn" onclick="goToToday()">היום</button>
+    <button class="nav-arrow" id="nextBtn" aria-label="הבא">&#8592;</button>
+  </footer>
+
+  <!-- רקע כהה ווילון תזכורת נגלל מלמעלה עד אמצע הדף -->
+  <div class="curtain-backdrop" id="curtainBackdrop" onclick="closeReminderCurtain()"></div>
+  <div class="reminder-curtain" id="reminderCurtain" role="dialog" aria-label="תזכורת אירוע קרוב">
+    <div class="curtain-top-bar">
+      <span class="curtain-badge">⏰ תזכורת אוטומטית (כל 15 דק׳)</span>
+      <span class="curtain-countdown" id="curtainCountdownText"></span>
+    </div>
+
+    <div class="curtain-event-box" id="curtainEventBox">
+      <div class="curtain-event-big-title" id="curtainEventTitle">אין אירועים קרובים</div>
+      <div class="curtain-event-meta" id="curtainEventMeta"></div>
+    </div>
+
+    <div class="snooze-section">
+      <div class="snooze-label">תזכיר לי עוד</div>
+      <div class="snooze-circles-row">
+        <button class="red-circle-btn" type="button" onclick="snoozeReminder(10)">10<br>דקות</button>
+        <button class="red-circle-btn" type="button" onclick="snoozeReminder(30)">חצי<br>שעה</button>
+        <button class="red-circle-btn" type="button" onclick="snoozeReminder(120)">שעתיים</button>
+      </div>
+    </div>
+
+    <div class="curtain-footer-actions">
+      <button id="muteReminderBtn" class="mute-reminder-btn" type="button" onclick="muteTodayReminder()">🔕 השתק תזכורת</button>
+      <button class="curtain-close-btn" type="button" onclick="closeReminderCurtain()">סגור</button>
+    </div>
+  </div>
+
+  <!-- חלון צף 1: פרטי יום נבחר -->
+  <div class="modal-overlay" id="dayModal" onclick="closeOnOverlay(event, 'dayModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-date-info">
+          <h2 id="dayModalGreg"></h2>
+          <span id="dayModalHeb"></span>
+          <div id="dayModalParasha" class="modal-parasha-sub" style="display:none;"></div>
+        </div>
+        <button class="new-event-btn" onclick="openNewEventModal()">+ אירוע חדש</button>
+      </div>
+      <div class="modal-body" id="dayEventsList"></div>
+      <div class="close-modal-footer">
+        <button class="close-btn" onclick="closeModal('dayModal')">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון צף 2: הוספת אירוע חדש -->
+  <div class="modal-overlay" id="newEventModal" style="z-index: 1100;" onclick="closeOnOverlay(event, 'newEventModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-date-info">
+          <h2>הוספת אירוע ותמונה</h2>
+          <span id="newEventDateLabel"></span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>1. בחר או צלם תמונה (נשמר בזיכרון המכשיר):</label>
+          <div class="file-upload-box">
+            <span>📷 לחץ כאן לבחירת תמונה</span>
+            <input type="file" id="eventImageInput" accept="image/*" onchange="handleImageSelect(event)">
+            <img id="imagePreviewThumb" alt="תצוגה מקדימה">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="eventTextInput">2. תיאור / שם הקישור:</label>
+          <input type="text" id="eventTextInput" class="text-input" placeholder="הקלד כאן את שם האירוע...">
+        </div>
+
+        <button class="save-btn" onclick="saveNewEvent()">שמור בזיכרון המכשיר</button>
+      </div>
+      <div class="close-modal-footer">
+        <button class="close-btn" onclick="closeModal('newEventModal')">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון צף 3: הצגת התמונה -->
+  <div class="modal-overlay" id="imageViewerModal" onclick="closeOnOverlay(event, 'imageViewerModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-date-info">
+          <h2 id="viewerTitle">תמונת אירוע</h2>
+        </div>
+      </div>
+      <div class="modal-body" style="align-items: center;">
+        <img id="viewerFullImage" class="viewer-img" src="" alt="תמונה שמורה">
+        <p id="noImageNotice" style="display:none; color: var(--text-muted);">לא צורפה תמונה לאירוע זה.</p>
+      </div>
+      <div class="close-modal-footer">
+        <button class="close-btn" onclick="closeModal('imageViewerModal')">סגור תמונה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון צף 4: ייצוא, גיבוי למייל ושחזור -->
+  <div class="modal-overlay" id="backupModal" onclick="closeOnOverlay(event, 'backupModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-date-info">
+          <h2>גיבוי וייצוא נתונים</h2>
+          <span id="backupStatsLabel">טוען נתונים...</span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+          כל האירועים והתמונות נארזים לקובץ גיבוי אחד שניתן לשלוח למייל או לשמור במכשיר.
+        </p>
+
+        <button class="action-card-btn primary" onclick="shareBackupToEmail()">
+          📧 שלח גיבוי מלא למייל (קובץ מצורף)
+        </button>
+
+        <button class="action-card-btn" onclick="downloadBackupFile()">
+          📥 הורד קובץ גיבוי למכשיר
+        </button>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 4px 0;">
+
+        <div class="form-group">
+          <label style="font-size: 0.85rem;">שחזור אירועים ותמונות מקובץ גיבוי:</label>
+          <div class="file-upload-box" style="padding: 12px;">
+            <span>📂 בחר קובץ גיבוי (.json) לשחזור</span>
+            <input type="file" id="restoreFileInput" accept=".json,application/json" onchange="restoreFromBackup(event)">
+          </div>
+        </div>
+      </div>
+      <div class="close-modal-footer">
+        <button class="close-btn" onclick="closeModal('backupModal')">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- הגדרת מסד נתונים מקומי IndexedDB ---
+    const DB_NAME = 'HebrewCalendarDB';
+    const STORE_NAME = 'events';
+    let db;
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            const store = database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            store.createIndex('dateKey', 'dateKey', { unique: false });
+          }
+        };
+        request.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        request.onerror = (e) => reject(e);
+      });
+    }
+
+    function addEventToDB(eventObj) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.add(eventObj);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getEventsByDate(dateKey) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const index = store.index('dateKey');
+        const req = index.getAll(dateKey);
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getAllEvents() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteEventFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // --- ניהול השתקה, דחייה ("תזכיר לי עוד") ובדיקה כל רבע שעה ---
+    const MUTED_TODAY_STORAGE_KEY = 'mutedTodayEvents_v3';
+    const SNOOZE_STORAGE_KEY = 'snoozedEventsUntil_v1';
+    const QUARTER_HOUR_MS = 15 * 60 * 1000;
+    let currentCurtainEvent = null;
+
+    function getMutedMap() {
+      try {
+        return JSON.parse(localStorage.getItem(MUTED_TODAY_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveMutedMap(map) {
+      localStorage.setItem(MUTED_TODAY_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getSnoozeMap() {
+      try {
+        return JSON.parse(localStorage.getItem(SNOOZE_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSnoozeMap(map) {
+      localStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function getEventAlertToken(ev) {
+      return `${ev.dateKey}::${ev.id ?? ''}::${ev.createdAt ?? ''}::${ev.title}`;
+    }
+
+    function isEventSnoozed(ev, nowMs = Date.now()) {
+      const snoozeMap = getSnoozeMap();
+      const untilMs = snoozeMap[getEventAlertToken(ev)];
+      return typeof untilMs === 'number' && untilMs > nowMs;
+    }
+
+    function isEventMutedToday(ev, todayKey) {
+      if (ev.dateKey !== todayKey) return false;
+      const muted = getMutedMap();
+      const dayList = muted[todayKey] || [];
+      return dayList.includes(getEventAlertToken(ev));
+    }
+
+    function doesDateHaveBlinkingEvent(dateKey, todayKey) {
+      if (dateKey !== todayKey) return false;
+      const dayEvents = eventsMap[dateKey] || [];
+      const nowMs = Date.now();
+      return dayEvents.some(ev => !isEventMutedToday(ev, todayKey) && !isEventSnoozed(ev, nowMs));
+    }
+
+    async function muteTodayReminder() {
+      const todayKey = formatDateKey(new Date());
+      const todayEvents = await getEventsByDate(todayKey);
+      const muted = getMutedMap();
+      const currentSet = new Set(muted[todayKey] || []);
+
+      todayEvents.forEach(ev => {
+        currentSet.add(getEventAlertToken(ev));
+      });
+      currentSet.add(`__MUTED_DAY__::${todayKey}`);
+
+      muted[todayKey] = Array.from(currentSet);
+      saveMutedMap(muted);
+
+      updateMuteReminderButtonUI(todayKey);
+      await render();
+    }
+
+    function updateMuteReminderButtonUI(todayKey) {
+      const btn = document.getElementById('muteReminderBtn');
+      if (!btn) return;
+      const todayEvents = eventsMap[todayKey] || [];
+      const muted = getMutedMap();
+      const dayList = muted[todayKey] || [];
+      const isAllMuted = dayList.includes(`__MUTED_DAY__::${todayKey}`) &&
+        todayEvents.every(ev => dayList.includes(getEventAlertToken(ev)));
+
+      if (isAllMuted) {
+        btn.textContent = '✓ התזכורת הושתקה';
+        btn.classList.add('muted-state');
+      } else {
+        btn.textContent = '🔕 השתק תזכורת';
+        btn.classList.remove('muted-state');
+      }
+    }
+
+    async function snoozeReminder(minutes) {
+      if (!currentCurtainEvent) {
+        closeReminderCurtain();
+        return;
+      }
+      const snoozeMap = getSnoozeMap();
+      const token = getEventAlertToken(currentCurtainEvent);
+      snoozeMap[token] = Date.now() + minutes * 60 * 1000;
+      saveSnoozeMap(snoozeMap);
+
+      closeReminderCurtain();
+      await render();
+    }
+
+    function openReminderCurtain() {
+      document.getElementById('curtainBackdrop').classList.add('open');
+      document.getElementById('reminderCurtain').classList.add('open');
+    }
+
+    function closeReminderCurtain() {
+      document.getElementById('reminderCurtain').classList.remove('open');
+      document.getElementById('curtainBackdrop').classList.remove('open');
+    }
+
+    // --- מנוע תאריכים עברי, לועזי ופרשות השבוע ---
+    const hebPartsFormatter = new Intl.DateTimeFormat('he-IL-u-ca-hebrew', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+    const gregMonthNames = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+    const dayNamesShort = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
+    const dayNamesFull = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+    // סדר הפרשות השנתי (ללא המילה "פרשת")
+    const ALL_PARASHIOT = [
+      'בראשית', 'נח', 'לך לך', 'וירא', 'חיי שרה', 'תולדות', 'ויצא', 'וישלח', 'וישב', 'מקץ', 'ויגש', 'ויחי',
+      'שמות', 'וארא', 'בא', 'בשלח', 'יתרו', 'משפטים', 'תרומה', 'תצוה', 'כי תשא', 'ויקהל', 'ויקהל-פקודי', 'פקודי',
+      'ויקרא', 'צו', 'שמיני', 'תזריע', 'תזריע-מצורע', 'מצורע', 'אחרי מות', 'אחרי-קדושים', 'קדושים', 'אמור',
+      'בהר', 'בהר-בחוקותי', 'בחוקותי',
+      'במדבר', 'נשא', 'בהעלותך', 'שלח', 'קורח', 'חוקת', 'חוקת-בלק', 'בלק', 'פינחס', 'מטות', 'מטות-מסעי', 'מסעי',
+      'דברים', 'ואתחנן', 'עקב', 'ראה', 'שופטים', 'כי תצא', 'כי תבוא', 'ניצבים', 'ניצבים-וילך', 'וילך', 'האזינו', 'וזאת הברכה'
+    ];
+
+    const ANCHOR_SHABBAT_UTC = Date.UTC(2026, 11, 5);
+    const ANCHOR_PARASHA_INDEX = ALL_PARASHIOT.indexOf('וישב');
+
+    function getParashaNameForShabbat(dateObj) {
+      if (dateObj.getDay() !== 6) return null;
+      const utcDay = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const diffWeeks = Math.round((utcDay - ANCHOR_SHABBAT_UTC) / (7 * 24 * 60 * 60 * 1000));
+      const len = ALL_PARASHIOT.length;
+      const idx = ((ANCHOR_PARASHA_INDEX + diffWeeks) % len + len) % len;
+      return ALL_PARASHIOT[idx];
+    }
+
+    function formatParashaHTML(parashaName) {
+      if (!parashaName) return '';
+      const parts = parashaName.trim().split(/\s+|-/);
+      if (parts.length > 1) {
+        return parts.map(p => escapeHTML(p)).join('<br>');
+      }
+      return escapeHTML(parashaName);
+    }
+
+    function toHebrewDayLetters(dayNum) {
+      const ones = ['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט'];
+      const tens = ['', 'י', 'כ', 'ל'];
+      if (dayNum === 15) return 'ט״ו';
+      if (dayNum === 16) return 'ט״ז';
+      const t = Math.floor(dayNum / 10);
+      const o = dayNum % 10;
+      const str = tens[t] + ones[o];
+      return str.length === 1 ? str + '׳' : str[0] + '״' + str[1];
+    }
+
+    function toHebrewYearLetters(yearNum) {
+      let y = yearNum % 1000;
+      const hundredsMap = [
+        [400, 'ת'], [300, 'ש'], [200, 'ר'], [100, 'ק']
+      ];
+      const tensMap = [
+        [90, 'צ'], [80, 'פ'], [70, 'ע'], [60, 'ס'], [50, 'נ'],
+        [40, 'מ'], [30, 'ל'], [20, 'כ'], [10, 'י']
+      ];
+      const onesMap = [
+        [9, 'ט'], [8, 'ח'], [7, 'ז'], [6, 'ו'], [5, 'ה'],
+        [4, 'ד'], [3, 'ג'], [2, 'ב'], [1, 'א']
+      ];
+
+      let letters = '';
+      for (const [val, ch] of hundredsMap) {
+        while (y >= val) {
+          letters += ch;
+          y -= val;
+        }
+      }
+      if (y === 15) {
+        letters += 'טו';
+        y = 0;
+      } else if (y === 16) {
+        letters += 'טז';
+        y = 0;
+      } else {
+        for (const [val, ch] of tensMap) {
+          if (y >= val) {
+            letters += ch;
+            y -= val;
+          }
+        }
+        for (const [val, ch] of onesMap) {
+          if (y >= val) {
+            letters += ch;
+            y -= val;
+          }
+        }
+      }
+
+      if (!letters) return String(yearNum);
+      if (letters.length === 1) return letters + '׳';
+      return letters.slice(0, -1) + '״' + letters.slice(-1);
+    }
+
+    function extractHebrewDateParts(date) {
+      const parts = hebPartsFormatter.formatToParts(date);
+      const dayRaw = parts.find(p => p.type === 'day')?.value || '';
+      const monthRaw = parts.find(p => p.type === 'month')?.value || '';
+      const yearRaw = parts.find(p => p.type === 'year')?.value || '';
+
+      const dayNum = parseInt(dayRaw.replace(/[^\d]/g, ''), 10);
+      const yearNum = parseInt(yearRaw.replace(/[^\d]/g, ''), 10);
+
+      const dayLetters = !isNaN(dayNum) ? toHebrewDayLetters(dayNum) : dayRaw;
+      const yearLetters = !isNaN(yearNum) ? toHebrewYearLetters(yearNum) : yearRaw;
+
+      return { dayLetters, monthName: monthRaw, yearLetters, yearNum };
+    }
+
+    function getHebrewDayString(date) {
+      return extractHebrewDateParts(date).dayLetters;
+    }
+
+    function formatHebrewFullDate(date) {
+      const { dayLetters, monthName, yearLetters } = extractHebrewDateParts(date);
+      return `${dayLetters} ב${monthName} ${yearLetters}`;
+    }
+
+    function formatHebrewMonthYear(date) {
+      const { monthName, yearLetters } = extractHebrewDateParts(date);
+      return `${monthName} ${yearLetters}`;
+    }
+
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKeyToLocalMidnight(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function isSameDay(d1, d2) {
+      return d1.getFullYear() === d2.getFullYear() &&
+             d1.getMonth() === d2.getMonth() &&
+             d1.getDate() === d2.getDate();
+    }
+
+    // --- ניסוח מספר ימים לאירוע הקרוב ---
+    function formatDaysPhrase(daysCount) {
+      const numberWords = {
+        1: 'יום אחד',
+        2: 'יומיים',
+        3: 'שלושה ימים',
+        4: 'ארבעה ימים',
+        5: 'חמישה ימים',
+        6: 'שישה ימים'
+      };
+      if (numberWords[daysCount]) return numberWords[daysCount];
+      return `${daysCount} ימים`;
+    }
+
+    function formatUpcomingSentence(diffDays) {
+      if (diffDays === 0) {
+        return 'האירוע יתקיים היום';
+      }
+      if (diffDays === 1) {
+        return 'האירוע יתקיים מחר';
+      }
+      const weeks = Math.floor(diffDays / 7);
+      const remDays = diffDays % 7;
+
+      let weekPart = '';
+      if (weeks === 1) weekPart = 'שבוע';
+      else if (weeks === 2) weekPart = 'שבועיים';
+      else if (weeks > 2) weekPart = `${weeks} שבועות`;
+
+      if (weeks > 0 && remDays === 0) {
+        return `האירוע יתקיים בעוד ${weekPart}`;
+      }
+      if (weeks > 0 && remDays > 0) {
+        return `האירוע יתקיים בעוד ${weekPart} ו${formatDaysPhrase(remDays)}`;
+      }
+      return `האירוע יתקיים בעוד ${formatDaysPhrase(diffDays)}`;
+    }
+
+    async function checkUpcomingEventAndSlideCurtain({ forceShow = false } = {}) {
+      const all = await getAllEvents();
+      const now = new Date();
+      const nowMs = now.getTime();
+      const todayKey = formatDateKey(now);
+      const todayMidnightUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const msPerDay = 24 * 60 * 60 * 1000;
+
+      const upcomingList = all
+        .map(ev => {
+          const dObj = parseDateKeyToLocalMidnight(ev.dateKey);
+          const evUTC = Date.UTC(dObj.getFullYear(), dObj.getMonth(), dObj.getDate());
+          const diffDays = Math.round((evUTC - todayMidnightUTC) / msPerDay);
+          return { ...ev, diffDays, dateObj: dObj };
+        })
+        .filter(item => item.diffDays >= 0)
+        .filter(item => {
+          if (forceShow) return true;
+          return !isEventMutedToday(item, todayKey) && !isEventSnoozed(item, nowMs);
+        })
+        .sort((a, b) => a.diffDays - b.diffDays || (a.createdAt || 0) - (b.createdAt || 0));
+
+      const titleEl = document.getElementById('curtainEventTitle');
+      const metaEl = document.getElementById('curtainEventMeta');
+      const countdownEl = document.getElementById('curtainCountdownText');
+      const boxEl = document.getElementById('curtainEventBox');
+
+      if (upcomingList.length === 0) {
+        currentCurtainEvent = null;
+        titleEl.textContent = 'אין אירועים קרובים';
+        metaEl.textContent = 'לחץ על כל יום בלוח כדי להוסיף אירוע ותמונה';
+        countdownEl.textContent = '';
+        boxEl.onclick = null;
+        if (forceShow) {
+          updateMuteReminderButtonUI(todayKey);
+          openReminderCurtain();
+        }
+        return;
+      }
+
+      const nextEv = upcomingList[0];
+      currentCurtainEvent = nextEv;
+      const sentence = formatUpcomingSentence(nextEv.diffDays);
+      const gregStr = `${nextEv.dateObj.getDate()}/${nextEv.dateObj.getMonth() + 1}/${nextEv.dateObj.getFullYear()}`;
+      const hebStr = formatHebrewFullDate(nextEv.dateObj);
+
+      countdownEl.textContent = sentence;
+      titleEl.textContent = nextEv.title;
+      metaEl.textContent = `יום ${dayNamesFull[nextEv.dateObj.getDay()]}, ${gregStr} • ${hebStr}`;
+      boxEl.onclick = () => openImageViewer(nextEv.id, nextEv.dateKey);
+
+      updateMuteReminderButtonUI(todayKey);
+      openReminderCurtain();
+    }
+
+    // --- ניהול מצב האפליקציה ---
+    let currentDate = new Date();
+    let currentView = 'month';
+    let selectedDate = null;
+    let selectedImageBase64 = null;
+    let eventsMap = {};
+
+    async function refreshEventsMap() {
+      const all = await getAllEvents();
+      eventsMap = {};
+      all.forEach(ev => {
+        if (!eventsMap[ev.dateKey]) eventsMap[ev.dateKey] = [];
+        eventsMap[ev.dateKey].push(ev);
+      });
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      render();
+    }
+
+    function goToToday() {
+      currentDate = new Date();
+      render();
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentView === 'month') {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+      } else if (currentView === 'week') {
+        currentDate.setDate(currentDate.getDate() - 7);
+      } else if (currentView === 'year') {
+        currentDate.setFullYear(currentDate.getFullYear() - 1);
+      }
+      render();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentView === 'month') {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+      } else if (currentView === 'week') {
+        currentDate.setDate(currentDate.getDate() + 7);
+      } else if (currentView === 'year') {
+        currentDate.setFullYear(currentDate.getFullYear() + 1);
+      }
+      render();
+    });
+
+    // --- רינדור תצוגות ---
+    async function render() {
+      await refreshEventsMap();
+      const container = document.getElementById('calendarContainer');
+      const mainTitle = document.getElementById('mainTitle');
+      const subTitle = document.getElementById('subTitle');
+      const today = new Date();
+      const todayKey = formatDateKey(today);
+
+      if (currentView === 'month') {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDayOfMonth = new Date(year, month, 1);
+        const lastDayOfMonth = new Date(year, month + 1, 0);
+
+        mainTitle.textContent = `${gregMonthNames[month]} ${year}`;
+        const hebStart = formatHebrewMonthYear(firstDayOfMonth);
+        const hebEnd = formatHebrewMonthYear(lastDayOfMonth);
+        subTitle.textContent = hebStart === hebEnd ? hebStart : `${hebStart} - ${hebEnd}`;
+
+        let html = `<div class="weekdays-header">
+          ${dayNamesShort.map(d => `<div>${d}</div>`).join('')}
+        </div><div class="month-grid">`;
+
+        const startDayOfWeek = firstDayOfMonth.getDay();
+        const totalDays = lastDayOfMonth.getDate();
+
+        const prevMonthLastDay = new Date(year, month, 0).getDate();
+        for (let i = startDayOfWeek - 1; i >= 0; i--) {
+          const d = new Date(year, month - 1, prevMonthLastDay - i);
+          html += createDayCellHTML(d, true, today, todayKey);
+        }
+
+        for (let d = 1; d <= totalDays; d++) {
+          const dateObj = new Date(year, month, d);
+          html += createDayCellHTML(dateObj, false, today, todayKey);
+        }
+
+        const totalCells = startDayOfWeek + totalDays;
+        const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+        for (let i = 1; i <= remainder; i++) {
+          const d = new Date(year, month + 1, i);
+          html += createDayCellHTML(d, true, today, todayKey);
+        }
+
+        html += `</div>`;
+        container.innerHTML = html;
+
+      } else if (currentView === 'week') {
+        const startOfWeek = new Date(currentDate);
+        startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+        mainTitle.textContent = `שבוע: ${startOfWeek.getDate()}/${startOfWeek.getMonth()+1} - ${endOfWeek.getDate()}/${endOfWeek.getMonth()+1}`;
+        subTitle.textContent = formatHebrewMonthYear(startOfWeek);
+
+        let html = `<div class="week-list">`;
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(startOfWeek);
+          d.setDate(startOfWeek.getDate() + i);
+          const key = formatDateKey(d);
+          const dayEvs = eventsMap[key] || [];
+          const isToday = isSameDay(d, today);
+          const isShabbat = d.getDay() === 6;
+          const parasha = getParashaNameForShabbat(d);
+          const shouldBlink = doesDateHaveBlinkingEvent(key, todayKey);
+
+          html += `
+            <div class="week-row ${isShabbat ? 'shabbat' : ''} ${isToday ? 'today' : ''} ${shouldBlink ? 'event-alert-blink' : ''}" onclick="openDayModal('${key}')">
+              <div>
+                <strong>יום ${dayNamesFull[d.getDay()]} - ${d.getDate()} ב${gregMonthNames[d.getMonth()]}</strong>
+                <div style="font-size:0.85rem; color:var(--text-muted);">${formatHebrewFullDate(d)}</div>
+                ${parasha ? `<div class="week-parasha-badge">✡️ ${formatParashaHTML(parasha)}</div>` : ''}
+              </div>
+              <div style="text-align:left;">
+                ${dayEvs.length > 0 ? `<span style="background:var(--primary); color:#fff; padding:4px 10px; border-radius:12px; font-size:0.8rem; font-weight:700;">${dayEvs.length} אירועים</span>` : '<span style="color:var(--text-muted); font-size:0.8rem;">אין אירועים</span>'}
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+
+      } else if (currentView === 'year') {
+        const year = currentDate.getFullYear();
+        const midYearParts = extractHebrewDateParts(new Date(year, 5, 15));
+        mainTitle.textContent = `שנת ${year}`;
+        subTitle.textContent = midYearParts.yearLetters;
+
+        let html = `<div class="year-grid">`;
+        for (let m = 0; m < 12; m++) {
+          const firstDay = new Date(year, m, 1).getDay();
+          const daysInMonth = new Date(year, m + 1, 0).getDate();
+          const isCurrentMonth = (today.getFullYear() === year && today.getMonth() === m);
+
+          html += `<div class="mini-month ${isCurrentMonth ? 'current-m' : ''}" onclick="selectMonthFromYear(${m})">
+            <div class="mini-month-title">${gregMonthNames[m]}</div>
+            <div class="mini-days">`;
+
+          for (let empty = 0; empty < firstDay; empty++) html += `<div></div>`;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const checkD = new Date(year, m, d);
+            const isT = isSameDay(checkD, today);
+            html += `<div class="mini-day ${isT ? 'today-mini' : ''}">${d}</div>`;
+          }
+          html += `</div></div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+      }
+    }
+
+    function createDayCellHTML(dateObj, isOtherMonth, today, todayKey) {
+      const key = formatDateKey(dateObj);
+      const isToday = isSameDay(dateObj, today);
+      const isShabbat = dateObj.getDay() === 6;
+      const dayEvents = eventsMap[key] || [];
+      const hebStr = getHebrewDayString(dateObj);
+      const parasha = getParashaNameForShabbat(dateObj);
+      const shouldBlink = doesDateHaveBlinkingEvent(key, todayKey);
+
+      let parashaHTML = parasha ? `<div class="parasha-tag">${formatParashaHTML(parasha)}</div>` : '';
+
+      let eventsHTML = '';
+      if (dayEvents.length > 0) {
+        eventsHTML = `<div class="event-preview-pill">${escapeHTML(dayEvents[0].title)}</div>`;
+        if (dayEvents.length > 1) {
+          eventsHTML += `<div style="font-size:0.6rem; color:var(--primary); font-weight:800;">+${dayEvents.length - 1} נוספים</div>`;
+        }
+      }
+
+      return `
+        <div class="day-cell ${isOtherMonth ? 'other-month' : ''} ${isShabbat ? 'shabbat' : ''} ${isToday ? 'today' : ''} ${shouldBlink ? 'event-alert-blink' : ''}"
+             onclick="openDayModal('${key}')">
+          <div class="dates-row">
+            <span class="greg-date">${dateObj.getDate()}</span>
+            <span class="heb-date">${hebStr}</span>
+          </div>
+          ${parashaHTML}
+          ${eventsHTML}
+        </div>
+      `;
+    }
+
+    function selectMonthFromYear(monthIndex) {
+      currentDate.setMonth(monthIndex);
+      setView('month');
+    }
+
+    // --- ניהול חלונות צפים ---
+    async function openDayModal(dateKey) {
+      selectedDate = dateKey;
+      const dateObj = parseDateKeyToLocalMidnight(dateKey);
+      const d = dateObj.getDate();
+      const m = dateObj.getMonth() + 1;
+      const y = dateObj.getFullYear();
+      const parasha = getParashaNameForShabbat(dateObj);
+
+      document.getElementById('dayModalGreg').textContent = `יום ${dayNamesFull[dateObj.getDay()]}, ${d}/${m}/${y}`;
+      document.getElementById('dayModalHeb').textContent = formatHebrewFullDate(dateObj);
+
+      const parashaEl = document.getElementById('dayModalParasha');
+      if (parasha) {
+        parashaEl.innerHTML = `✡️ ${formatParashaHTML(parasha)}`;
+        parashaEl.style.display = 'block';
+      } else {
+        parashaEl.innerHTML = '';
+        parashaEl.style.display = 'none';
+      }
+
+      await renderDayEvents(dateKey);
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    async function renderDayEvents(dateKey) {
+      const events = await getEventsByDate(dateKey);
+      const listEl = document.getElementById('dayEventsList');
+
+      if (events.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">אין אירועים שמורים ליום זה.<br>לחץ על <strong>"+ אירוע חדש"</strong> למעלה כדי להוסיף.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = events.map(ev => `
+        <div class="event-row">
+          <div class="event-link-text" onclick="openImageViewer(${ev.id}, '${dateKey}')">
+            <span>🖼️</span>
+            <span>${escapeHTML(ev.title)}</span>
+          </div>
+          <button class="delete-event-btn" title="מחק" onclick="removeEvent(${ev.id}, '${dateKey}')">🗑️</button>
+        </div>
+      `).join('');
+    }
+
+    function openNewEventModal() {
+      selectedImageBase64 = null;
+      document.getElementById('eventImageInput').value = '';
+      document.getElementById('imagePreviewThumb').style.display = 'none';
+      document.getElementById('imagePreviewThumb').src = '';
+      document.getElementById('eventTextInput').value = '';
+      document.getElementById('newEventDateLabel').textContent = document.getElementById('dayModalHeb').textContent;
+      document.getElementById('newEventModal').classList.add('open');
+    }
+
+    function handleImageSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 1200;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height && width > MAX_DIM) {
+            height *= MAX_DIM / width;
+            width = MAX_DIM;
+          } else if (height > MAX_DIM) {
+            width *= MAX_DIM / height;
+            height = MAX_DIM;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
+          const thumb = document.getElementById('imagePreviewThumb');
+          thumb.src = selectedImageBase64;
+          thumb.style.display = 'inline-block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveNewEvent() {
+      const textVal = document.getElementById('eventTextInput').value.trim();
+      if (!textVal && !selectedImageBase64) {
+        alert('אנא הזן טקסט או בחר תמונה לפני השמירה.');
+        return;
+      }
+
+      const eventObj = {
+        dateKey: selectedDate,
+        title: textVal || 'תמונה שמורה',
+        image: selectedImageBase64,
+        createdAt: Date.now()
+      };
+
+      await addEventToDB(eventObj);
+      closeModal('newEventModal');
+      await renderDayEvents(selectedDate);
+      await render();
+    }
+
+    async function openImageViewer(eventId, dateKey) {
+      const events = await getEventsByDate(dateKey);
+      const ev = events.find(item => item.id === eventId);
+      if (!ev) return;
+
+      document.getElementById('viewerTitle').textContent = ev.title;
+      const imgEl = document.getElementById('viewerFullImage');
+      const noticeEl = document.getElementById('noImageNotice');
+
+      if (ev.image) {
+        imgEl.src = ev.image;
+        imgEl.style.display = 'block';
+        noticeEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        noticeEl.style.display = 'block';
+      }
+
+      document.getElementById('imageViewerModal').classList.add('open');
+    }
+
+    async function removeEvent(id, dateKey) {
+      await deleteEventFromDB(id);
+      await renderDayEvents(dateKey);
+      await render();
+    }
+
+    // --- מערכת ייצוא, גיבוי למייל ושחזור ---
+    async function openBackupModal() {
+      const all = await getAllEvents();
+      const imgCount = all.filter(e => e.image).length;
+      document.getElementById('backupStatsLabel').textContent = `סה״כ ${all.length} אירועים ו-${imgCount} תמונות שמורות`;
+      document.getElementById('restoreFileInput').value = '';
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    async function buildBackupPayload() {
+      const all = await getAllEvents();
+      const payload = {
+        app: 'HebrewCalendarBackup',
+        exportedAt: new Date().toISOString(),
+        events: all.map(({ dateKey, title, image, createdAt }) => ({
+          dateKey, title, image, createdAt
+        }))
+      };
+      const jsonStr = JSON.stringify(payload);
+      const fileName = `calendar-backup-${formatDateKey(new Date())}.json`;
+      return { all, jsonStr, fileName };
+    }
+
+    async function shareBackupToEmail() {
+      const { all, jsonStr, fileName } = await buildBackupPayload();
+      if (all.length === 0) {
+        alert('אין עדיין אירועים לגיבוי.');
+        return;
+      }
+
+      const file = new File([jsonStr], fileName, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'גיבוי לוח שנה עברי ולועזי',
+            text: `מצורף קובץ גיבוי של לוח השנה (${all.length} אירועים ותמונות). לשחזור, שמור את הקובץ וטען אותו באפליקציה.`,
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      downloadJSON(jsonStr, fileName);
+      const summaryLines = all.slice(0, 30).map(ev => `• ${ev.dateKey}: ${ev.title}`).join('\n');
+      const subject = encodeURIComponent(`גיבוי לוח שנה (${formatDateKey(new Date())})`);
+      const body = encodeURIComponent(
+        `קובץ הגיבוי המלא (${fileName}) הורד למכשיר שלך — מומלץ לצרף אותו להודעה זו.\n\nרשימת אירועים:\n${summaryLines}`
+      );
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+
+    async function downloadBackupFile() {
+      const { all, jsonStr, fileName } = await buildBackupPayload();
+      if (all.length === 0) {
+        alert('אין עדיין אירועים לגיבוי.');
+        return;
+      }
+      downloadJSON(jsonStr, fileName);
+    }
+
+    function downloadJSON(jsonStr, fileName) {
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function restoreFromBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.events || !Array.isArray(data.events)) {
+            throw new Error('פורמט קובץ לא תקין');
+          }
+
+          let restoredCount = 0;
+          for (const ev of data.events) {
+            if (ev.dateKey && ev.title) {
+              await addEventToDB({
+                dateKey: ev.dateKey,
+                title: ev.title,
+                image: ev.image || null,
+                createdAt: ev.createdAt || Date.now()
+              });
+              restoredCount++;
+            }
+          }
+
+          alert(`שוחזרו בהצלחה ${restoredCount} אירועים!`);
+          closeModal('backupModal');
+          await render();
+        } catch (err) {
+          alert('שגיאה בקריאת קובץ הגיבוי. ודא שבחרת קובץ גיבוי תקין של האפליקציה.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('open');
+    }
+
+    function closeOnOverlay(e, modalId) {
+      if (e.target.id === modalId) {
+        closeModal(modalId);
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    // הפעלה ראשונית ובדיקה אוטומטית כל רבע שעה כשהאפליקציה פתוחה
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initDB();
+      await render();
+      await checkUpcomingEventAndSlideCurtain({ forceShow: true });
+
+      setInterval(async () => {
+        await render();
+        await checkUpcomingEventAndSlideCurtain({ forceShow: false });
+      }, QUARTER_HOUR_MS);
+    });
+  </script>
+</body>
+</html>
